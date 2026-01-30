@@ -37,18 +37,15 @@ export function Dashboard() {
   const [editingTraining, setEditingTraining] = useState<Training | null>(null)
   const [loggingTimeFor, setLoggingTimeFor] = useState<Training | null>(null)
   const [filter, setFilter] = useState<FilterOption>('all')
-  const [formError, setFormError] = useState<string | null>(null)
 
   const handleAddTraining = async (data: TrainingFormData) => {
     try {
-      setFormError(null)
       await addTraining(data)
       setShowForm(false)
       setEditingTraining(null)
     } catch (err) {
       console.error('Failed to add training:', err)
       const message = err instanceof Error ? err.message : 'Failed to add training'
-      setFormError(message)
       alert(`Error: ${message}`)
     }
   }
