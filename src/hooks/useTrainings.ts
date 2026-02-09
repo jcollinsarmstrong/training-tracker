@@ -168,7 +168,10 @@ export function useTrainings() {
   }
 
   const updateTraining = async (id: string, updates: Partial<Training>) => {
+    console.log('Updating training:', id, updates)
+
     if (!isSupabaseConfigured) {
+      console.log('Supabase not configured, updating locally only')
       setTrainings((prev) =>
         prev.map((t) =>
           t.id === id ? { ...t, ...updates, updated_at: new Date().toISOString() } : t
@@ -177,12 +180,18 @@ export function useTrainings() {
       return
     }
 
+    console.log('Sending update to Supabase...')
     const { error: updateError } = await supabase
       .from('trainings')
       .update(updates)
       .eq('id', id)
 
-    if (updateError) throw updateError
+    if (updateError) {
+      console.error('Supabase update error:', updateError)
+      throw updateError
+    }
+
+    console.log('Successfully updated in Supabase')
     setTrainings((prev) =>
       prev.map((t) => (t.id === id ? { ...t, ...updates } : t))
     )
