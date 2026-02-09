@@ -181,17 +181,24 @@ export function useTrainings() {
     }
 
     console.log('Sending update to Supabase...')
-    const { error: updateError } = await supabase
+    const { data: updatedData, error: updateError, count } = await supabase
       .from('trainings')
       .update(updates)
       .eq('id', id)
+      .select()
+
+    console.log('Supabase response:', { updatedData, updateError, count })
 
     if (updateError) {
       console.error('Supabase update error:', updateError)
       throw updateError
     }
 
-    console.log('Successfully updated in Supabase')
+    if (!updatedData || updatedData.length === 0) {
+      console.warn('No rows were updated - ID may not exist in database')
+    }
+
+    console.log('Successfully updated in Supabase:', updatedData)
     setTrainings((prev) =>
       prev.map((t) => (t.id === id ? { ...t, ...updates } : t))
     )
